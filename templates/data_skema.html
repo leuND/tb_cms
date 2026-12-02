@@ -3,14 +3,14 @@
 {% block judul %}Data & Skema, TB-CMS{% endblock %}
 
 {% block content %}
-<section class="tb-section tb-section--longgar" aria-labelledby="h-skema">
+<section class="tb-panel" aria-labelledby="h-skema">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-skema">Data &amp; Skema</h2>
     <p class="tb-keterangan tb-ts-teks-isi-kecil">Alur: SQLite (tabel sumber) → engine (15 aturan) → tabel hasil → core/queries.py → tampilan ini. Tampilan hanya membaca.</p>
     <div class="tb-tabel tb-tabel--skema" role="table" aria-label="Tabel dan view SQLite">
         {{ baris_skema_header() }}
         {% for t in tabel_list %}{{ baris_skema(t) }}{% endfor %}
     </div>
-    <p class="tb-info tb-ts-teks-keterangan">
+    <p class="tb-catatan-tabel tb-ts-teks-keterangan">
         Tabel sumber: pasien, episodes, followups, outcomes, salinan_sitb, audit_logs, aturan.<br>
         Tabel staging: staging_pasien, staging_episodes, staging_followups, staging_outcomes, staging_salinan_sitb; log: log_sinkronisasi.<br>
         Tabel hasil (ditulis engine): run_pemantauan, temuan, episode_status.<br>

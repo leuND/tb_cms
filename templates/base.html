@@ -13,20 +13,9 @@
 {% from '_komponen.html' import ikon, banner %}
 <body class="tb-body">
 
-    <!-- TopBar: hanya tablet dan ponsel -->
-    <header class="tb-topbar">
-        <button type="button" class="tb-topbar__menu" id="tbMenuBuka" aria-controls="tbSidebar" aria-expanded="false" aria-label="Buka menu">{{ ikon('icon-menu', 32, 24) }}</button>
-        <p class="tb-topbar__judul">TB-CMS</p>
-    </header>
+    {% include '_topbar.html' %}
 
-    <!-- TombolSidebar: sembunyikan/tampilkan sidebar (desktop), tutup offcanvas (tablet/ponsel) -->
-    <div class="tb-tepi" aria-hidden="true"></div>
-    <button type="button" class="tb-toggle" id="tbToggle" aria-controls="tbSidebar" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar">{{ ikon('icon-panel-tutup', 18, 18, 'tb-toggle__ikon') }}</button>
-    <div class="tb-scrim" id="tbScrim" aria-hidden="true"></div>
-
-    {% include '_sidebar.html' %}
-
-    <main class="tb-main" id="konten">
+    <main class="tb-main {% block main_class %}{% endblock %}" id="konten">
         {% with pesan = get_flashed_messages(with_categories=true) %}
         {% if pesan %}
         <div class="tb-banners">
@@ -47,7 +36,7 @@
                 <button type="button" class="tb-modal__tutup" data-tutup-modal aria-label="Tutup">{{ ikon('icon-tutup', 20, 20) }}</button>
             </div>
             <form class="tb-modal__isi" action="{{ url_for('login_admin') }}" method="post">
-                <div class="tb-field tb-field--terang tb-field--modal">
+                <div class="tb-field tb-field--modal">
                     <label class="tb-field__label tb-ts-field-label" for="tbPassword">Masukkan password admin</label>
                     <div class="tb-field__kontrol-wrap">
                         <input class="tb-field__control tb-field__control--password" type="password" id="tbPassword" name="password" required autocomplete="current-password" placeholder="••••••••">

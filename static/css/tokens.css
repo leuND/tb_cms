@@ -1,36 +1,53 @@
-/* Token desain TB-CMS.
+/* Token desain TB-CMS (varian Top Bar + Panel Kaca).
    Sumber: variabel Figma "TB-CMS Warna" dan "TB-CMS Ukuran" (file TB-CMS-UI-UX).
-   Nama mengikuti variabel Figma: "color/status/perlu-cek-bg" menjadi --color-status-perlu-cek-bg.
-   Ubah nilai di sini saja; tidak ada hex mentah di template atau tb.css. */
+   Ubah nilai di sini saja; hindari hex mentah di template atau tb.css. */
 :root {
   /* Primitif */
   --tb-primitive-seafoam: #9be8d8;
   --tb-primitive-ice: #e2f6f7;
+  --tb-primitive-teal: #187c8b;
+  --tb-primitive-teal-abyss: #0d4a55;
 
   /* Latar */
   --tb-bg-page: #e2f6f7;
-  --tb-bg-sidebar: #0d2935;
-  --tb-bg-nav-item: #e2f6f7;
-  --tb-bg-field: #e2f6f7;
-  --tb-bg-card: #9be8d8;
+  --tb-bg-topbar: #0d2935;
+  --tb-bg-nav-item-aktif: #e2f6f7;
+  --tb-bg-field: #116471;
+  --tb-bg-panel: #116471;
   --tb-bg-stat-label: #187c8b;
-  --tb-bg-stat-value: #9be8d8;
+  --tb-bg-card: #9be8d8;
+  --tb-bg-panel-grad: linear-gradient(145deg, var(--tb-primitive-teal) 0%, var(--tb-primitive-teal-abyss) 72%);
+  --tb-bg-panel-overlay: linear-gradient(0deg, #116471 27.5%, rgba(32, 191, 215, 0) 99.5%);
+  --tb-bg-glass-card: linear-gradient(180deg, #ffffff 0%, #d3eef0 100%);
 
   /* Teks */
   --tb-text-heading: #0d2935;
   --tb-text-body: #0d2935;
+  --tb-text-tile: #0d2935;
   --tb-text-accent: #187c8b;
   --tb-text-on-dark: #e2f6f7;
   --tb-text-on-dark-muted: #9be8d8;
+  --tb-text-on-field: #e2f6f7;
+  --tb-text-on-panel: #e2f6f7;
 
   /* Garis */
   --tb-border-accent: #187c8b;
-  --tb-border-sidebar-divider: #e2f6f7;
-  --tb-border-stat-label-divider: #116471;
-  --tb-border-stat-value-divider: #8cd6c6;
+  --tb-border-divider: #e2f6f7;
+  --tb-border-on-panel: #e2f6f7;
+  --tb-border-tile-divider: #c8d9da;
+  --tb-border-glass: rgba(255, 255, 255, 0.9);
+  --tb-border-audit-divider: #8cd6c6;
+
+  /* Aksen kartu statistik (strip atas 8px) */
+  --tb-stat-aksen-total: #0d2935;
+  --tb-stat-aksen-sinambung: #116471;
+  --tb-stat-aksen-perlu-cek: #d99a1e;
+  --tb-stat-aksen-terputus: #d0573d;
+  --tb-stat-aksen-netral: #37b4a6;
 
   /* Ikon dan dekorasi */
   --tb-icon-default: #0d2935;
+  --tb-icon-on-dark: #e2f6f7;
   --tb-deco-lung: #1c8394;
   --tb-deco-ring: #1c8394;
 
@@ -71,32 +88,37 @@
   --color-admin-role-bg: #116471;
   --color-admin-danger: #f6c9bf;
 
-  /* Titik garis waktu untuk rujukan (warna aset Titik rujukan) */
+  /* Titik garis waktu untuk rujukan */
   --tb-dot-rujukan: #37b4a6;
 
   /* Radius dan jarak */
   --tb-radius-sm: 9px;
   --tb-radius-md: 15px;
+  --tb-radius-lg: 20px;
+  --tb-radius-xl: 30px;
+  --tb-radius-pill: 999px;
   --tb-space-stat-gap: 11px;
-  --tb-space-section-gap: 71px;
+  --tb-space-panel-pad: 28px;
+  --tb-space-section-gap: 40px;
 
-  /* Bayangan dan scrim (dari komponen ModalLogin dan Menu Terbuka) */
-  --tb-shadow-modal: 0 12px 32px rgba(13, 41, 54, .35);
-  --tb-scrim: rgba(13, 41, 54, .7);
+  /* Bayangan dan scrim (Kaca/Panel, Kaca/Kartu, Kaca/Baris) */
+  --tb-shadow-panel: 0 16px 40px rgba(13, 41, 53, 0.28);
+  --tb-shadow-card: 0 8px 18px rgba(13, 41, 53, 0.30), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  --tb-shadow-baris: 0 4px 10px rgba(13, 41, 53, 0.20), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  --tb-shadow-modal: 0 16px 40px rgba(13, 41, 53, 0.28);
+  --tb-scrim: rgba(13, 41, 54, 0.7);
 
   /* Keluarga font */
   --tb-font-display: "League Spartan", sans-serif;
   --tb-font-text: "IBM Plex Sans", system-ui, sans-serif;
   --tb-font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 
-  /* Skala tampilan desktop (>= 1024). Figma digambar di kanvas 1440 yang besar; 0.8 = 80%. 1 = persis Figma. */
+  /* Skala tampilan desktop (>= 1024). Kanvas Figma 1440; 0.8 = 80% agar nyaman di layar laptop. */
   --tb-skala: 0.8;
 
-  /* Ukuran yang berubah menurut layar (nilai desktop 1440; diganti di tb.css untuk tablet/ponsel) */
-  --tb-sidebar-w: clamp(300px, 29.86vw, 430px);   /* 430 di 1440 */
-  --tb-fs-brand: calc((var(--tb-sidebar-w) - 80px) * .2571);   /* 90 di 1440 */
-  --tb-fs-tagline: calc((var(--tb-sidebar-w) - 80px) * .0686); /* 24 di 1440 */
-  --tb-fs-heading: clamp(30px, 2.78vw, 40px);
-  --tb-fs-stat-label: clamp(15px, 1.667vw, 24px);
-  --tb-fs-stat-angka: clamp(46px, 5.556vw, 80px);
+  /* Ukuran tipografi responsif */
+  --tb-fs-heading: 40px;
+  --tb-fs-stat-label: 24px;
+  --tb-fs-stat-label-sm: 20px;
+  --tb-fs-stat-angka: 80px;
 }

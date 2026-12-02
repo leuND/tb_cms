@@ -1,0 +1,102 @@
+{% from '_komponen.html' import ikon %}
+{# TopBar 2 lapis (varian Top Bar Figma):
+   Lapis 1 (navy): Merek, TabNav halaman (+ ADMIN untuk admin), aksi akun.
+   Lapis 2 (strip terang): Konteks data (Faskes khusus nakes, Tanggal Pantau, info run, dan sinkronisasi khusus admin). #}
+{% macro tab_nav(endpoint, teks) -%}
+{% set aktif = request.endpoint == endpoint -%}
+<li><a class="tb-tab {{ 'tb-tab--aktif tb-ts-nav-item-aktif' if aktif else 'tb-ts-nav-item' }}" href="{{ url_for(endpoint) }}"{{ ' aria-current="page"'|safe if aktif }}>{{ teks }}</a></li>
+{%- endmacro %}
+
+<header class="tb-header">
+  <div class="tb-nav-bar">
+    <a class="tb-merek" href="{{ url_for('ringkasan') }}">
+      <p class="tb-merek__judul">TB-CMS</p>
+      <p class="tb-merek__sub tb-ts-teks-keterangan">Monitoring Kesinambungan Data Episode TB</p>
+    </a>
+
+    <button type="button" class="tb-menu-tombol" id="tbMenuBuka" aria-controls="tbNavMenu" aria-expanded="false" aria-label="Buka menu navigasi">
+      {{ ikon('icon-menu', 32, 24) }}
+    </button>
+
+    <div class="tb-nav-menu" id="tbNavMenu">
+      <nav aria-label="Halaman">
+        <ul class="tb-tab-list">
+          {{ tab_nav('ringkasan', 'Ringkasan') }}
+          {{ tab_nav('episode', 'Episode') }}
+          {% if is_admin %}
+          <li class="tb-tab-pemisah" role="separator"></li>
+          <li class="tb-tab-label-admin tb-ts-label-tebal-kecil">ADMIN</li>
+          {{ tab_nav('aturan', 'Aturan') }}
+          {{ tab_nav('data_skema', 'Data & Skema') }}
+          {% endif %}
+        </ul>
+      </nav>
+
+      <div class="tb-nav-aksi">
+        {% if is_admin %}
+        <div class="tb-chip-role">
+          <span class="tb-chip-role__nama tb-ts-label-tebal-kecil">ADMINISTRATOR</span>
+          <span class="tb-chip-role__cakupan tb-ts-teks-kode">Semua Faskes</span>
+        </div>
+        <a class="tb-keluar-admin tb-ts-label-tebal-kecil" href="{{ url_for('nakesmode') }}" aria-label="Keluar dari Admin">
+          {{ ikon('ikon-keluar', 16, 16) }}
+          <span>Keluar</span>
+        </a>
+        {% else %}
+        <button type="button" class="tb-masuk-admin tb-ts-teks-isi-kecil" data-buka-modal="tbModalLogin" aria-haspopup="dialog">
+          {{ ikon('ikon-kunci', 16, 16) }}
+          <span>Admin? Masuk ke sini</span>
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tb-konteks-bar" aria-label="Konteks data">
+    <div class="tb-konteks__judul-wrap">
+      <p class="tb-konteks__judul tb-ts-label-tebal-kecil">Konteks data</p>
+      <p class="tb-konteks__sub tb-ts-teks-keterangan">Mengubah data yang ditampilkan</p>
+    </div>
+
+    <div class="tb-konteks__fields">
+      {% if not is_admin %}
+      <form action="{{ url_for('ganti_faskes') }}" method="post" class="tb-field tb-konteks__field">
+        <label class="tb-field__label tb-ts-field-label" for="tbFaskes">Faskes Aktif :</label>
+        <select class="tb-field__control" id="tbFaskes" name="faskes" data-kirim-otomatis>
+          {% for f in daftar_faskes %}
+          <option value="{{ f }}" {{ 'selected' if session.get('faskes_akses') == f }}>{{ f }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit" class="tb-tombol tb-ts-label-tebal-kecil">Terapkan</button></noscript>
+      </form>
+      {% endif %}
+
+      <form action="{{ url_for('set_tanggal') }}" method="post" class="tb-field tb-konteks__field">
+        <label class="tb-field__label tb-ts-field-label" for="tbTanggal">Tanggal Pantau :</label>
+        <input class="tb-field__control" type="date" id="tbTanggal" name="tgl" value="{{ tgl_aktif or '' }}" max="{{ hari_ini }}" required data-kirim-otomatis>
+        <noscript><button type="submit" class="tb-tombol tb-ts-label-tebal-kecil">Terapkan</button></noscript>
+      </form>
+    </div>
+
+    {% if run_aktif %}
+    <p class="tb-keterangan-run tb-ts-teks-keterangan">Run dijalankan {{ run_aktif.dijalankan_pada.replace('T', ' ')[:16] }}. Hasil dihitung dari data sumber pada saat run itu.</p>
+    {% else %}
+    <p class="tb-keterangan-run tb-ts-teks-keterangan">Belum ada run. Pilih tanggal pantau.</p>
+    {% endif %}
+
+    <div class="tb-konteks__spasi" aria-hidden="true"></div>
+
+    {% if is_admin %}
+    <form class="tb-simulasi" action="{{ url_for('proses_masuk') }}" method="post" data-proses-sinkron>
+      <div class="tb-simulasi__info">
+        <p class="tb-simulasi__judul">Simulasi sinkronisasi (data uji)</p>
+        <p class="tb-simulasi__batch">Batch menunggu: {{ batch_menunggu }}</p>
+      </div>
+      <button type="submit" class="tb-simulasi__tombol">
+        {{ ikon('ikon-sinkron', 16, 16) }}
+        <span>Proses folder masuk</span>
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</header>
