@@ -1,47 +1,33 @@
-/* Perilaku antarmuka TB-CMS: sidebar (desktop tetap, tablet/ponsel offcanvas), modal login,
+/* Perilaku antarmuka TB-CMS (varian Top Bar): menu responsif tablet/ponsel, modal login,
    field tanggal, tombol mata password, kirim otomatis filter. Tanpa pustaka. */
 (function () {
   "use strict";
 
   var body = document.body;
-  var sidebar = document.getElementById("tbSidebar");
-  var toggle = document.getElementById("tbToggle");
   var menuBuka = document.getElementById("tbMenuBuka");
-  var scrim = document.getElementById("tbScrim");
+  var navMenu = document.getElementById("tbNavMenu");
   var desktop = window.matchMedia("(min-width: 1024px)");
 
-  /* ---- Sidebar ---- */
-  function setOffcanvas(buka) {
-    body.classList.toggle("tb-offcanvas-buka", buka);
+  /* ---- Menu responsif (tablet/ponsel) ---- */
+  function setMenuBuka(buka) {
+    body.classList.toggle("tb-menu-buka", buka);
     if (menuBuka) menuBuka.setAttribute("aria-expanded", String(buka));
-    if (buka && sidebar) {
-      var pertama = sidebar.querySelector("a, button, select, input");
+    if (buka && navMenu) {
+      var pertama = navMenu.querySelector("a, button");
       if (pertama) pertama.focus({ preventScroll: true });
-    } else if (!buka && menuBuka && document.activeElement && sidebar.contains(document.activeElement)) {
+    } else if (!buka && menuBuka && navMenu && document.activeElement && navMenu.contains(document.activeElement)) {
       menuBuka.focus();
     }
   }
 
-  function setDesktopTertutup(tutup) {
-    body.classList.toggle("tb-sidebar-tertutup", tutup);
-    toggle.classList.toggle("tb-toggle--tertutup", tutup);
-    toggle.setAttribute("aria-label", tutup ? "Tampilkan sidebar" : "Sembunyikan sidebar");
-    toggle.title = tutup ? "Tampilkan sidebar" : "Sembunyikan sidebar";
-  }
-
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      if (desktop.matches) setDesktopTertutup(!body.classList.contains("tb-sidebar-tertutup"));
-      else setOffcanvas(false);
+  if (menuBuka) {
+    menuBuka.addEventListener("click", function () {
+      setMenuBuka(!body.classList.contains("tb-menu-buka"));
     });
   }
-  if (menuBuka) menuBuka.addEventListener("click", function () { setOffcanvas(true); });
-  if (scrim) scrim.addEventListener("click", function () { setOffcanvas(false); });
 
-  // Ganti ukuran layar: buang keadaan yang tidak berlaku di ukuran baru
   desktop.addEventListener("change", function () {
-    setOffcanvas(false);
-    setDesktopTertutup(false);
+    if (desktop.matches) setMenuBuka(false);
   });
 
   /* ---- Modal login ---- */
@@ -51,11 +37,13 @@
   function bukaModal(id, dari) {
     var m = document.getElementById(id);
     if (!m) return;
-    modalAktif = m; pemicu = dari;
+    modalAktif = m;
+    pemicu = dari;
     m.hidden = false;
     var isian = m.querySelector("input");
     if (isian) isian.focus();
   }
+
   function tutupModal() {
     if (!modalAktif) return;
     modalAktif.hidden = true;
@@ -66,17 +54,19 @@
   document.addEventListener("click", function (e) {
     var buka = e.target.closest("[data-buka-modal]");
     if (buka) {
-      if (!desktop.matches) setOffcanvas(false);
+      if (!desktop.matches) setMenuBuka(false);
       bukaModal(buka.getAttribute("data-buka-modal"), buka);
       return;
     }
-    if (e.target.closest("[data-tutup-modal]") || (modalAktif && e.target === modalAktif)) tutupModal();
+    if (e.target.closest("[data-tutup-modal]") || (modalAktif && e.target === modalAktif)) {
+      tutupModal();
+    }
   });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
       if (modalAktif) tutupModal();
-      else if (body.classList.contains("tb-offcanvas-buka")) setOffcanvas(false);
+      else if (body.classList.contains("tb-menu-buka")) setMenuBuka(false);
       return;
     }
     // Fokus tidak keluar dari modal saat Tab

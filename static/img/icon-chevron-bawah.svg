@@ -1,9 +1,9 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="20" viewBox="0 0 24 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Icon/Chevron-Bawah" clip-path="url(#clip0_0_93)">
-<path id="Vector" d="M0 0H24L12 20L0 0Z" fill="#0D2935"/>
+<g id="Ikon" clip-path="url(#clip0_0_58)">
+<path id="Vector" d="M1.96039 3.07512C1.11163 1.74374 2.06793 0 3.64684 0H20.5803C22.11 0 23.0734 1.64731 22.3235 2.98052L14.3859 17.0917C13.6453 18.4084 11.7683 18.4602 10.9563 17.1863L1.96039 3.07512Z" fill="#E2F6F7"/>
 </g>
 <defs>
-<clipPath id="clip0_0_93">
+<clipPath id="clip0_0_58">
 <rect width="24" height="20" fill="white"/>
 </clipPath>
 </defs>

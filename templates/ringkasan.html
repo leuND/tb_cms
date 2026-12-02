@@ -1,19 +1,22 @@
 {% extends 'base.html' %}
-{% from '_komponen.html' import section_title, stat_row, kartu_kesimpulan, catatan %}
+{% from '_komponen.html' import stat_piramida, kartu_kesimpulan, catatan %}
 {% block judul %}Ringkasan, TB-CMS{% endblock %}
+{% block main_class %}tb-main--lebar{% endblock %}
 
 {% block content %}
-<section class="tb-section" aria-labelledby="h-ringkasan">
-    <h2 class="tb-section-title tb-ts-heading-bagian" id="h-ringkasan">Ringkasan</h2>
-    {{ stat_row(stat_status) }}
-</section>
+<div class="tb-panel-grid">
+    <section class="tb-panel tb-panel--ringkasan" aria-labelledby="h-ringkasan">
+        <h2 class="tb-section-title tb-ts-heading-bagian" id="h-ringkasan">Ringkasan</h2>
+        {{ stat_piramida(stat_status, warna_status=True) }}
+    </section>
 
-<section class="tb-section" aria-labelledby="h-indikator">
-    <h2 class="tb-section-title tb-ts-heading-bagian" id="h-indikator">Indikator Bermasalah</h2>
-    {{ stat_row(stat_indikator) }}
-</section>
+    <section class="tb-panel tb-panel--ringkasan" aria-labelledby="h-indikator">
+        <h2 class="tb-section-title tb-ts-heading-bagian" id="h-indikator">Indikator Bermasalah</h2>
+        {{ stat_piramida(stat_indikator, warna_status=False) }}
+    </section>
+</div>
 
-<section class="tb-section" aria-labelledby="h-kesimpulan">
+<section class="tb-panel tb-panel--ringkasan" aria-labelledby="h-kesimpulan">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-kesimpulan">Kesimpulan</h2>
     {{ kartu_kesimpulan(kesimpulan) }}
     {{ catatan('Status menggambarkan DATA, bukan kondisi pasien. Dihitung dari jumlah kode aturan berbeda yang kena: 0 = Sinambung, 1 = Perlu Cek, 2 atau lebih = Terputus.') }}

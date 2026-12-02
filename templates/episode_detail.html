@@ -5,7 +5,7 @@
 {% block content %}
 <a class="tb-kembali tb-ts-label-tebal-kecil" href="{{ url_for('episode', status=f_status, indikator=f_indikator, tahap=f_tahap) }}">‹ Kembali ke Daftar Episode</a>
 
-<section class="tb-section" aria-labelledby="h-episode">
+<section class="tb-panel" aria-labelledby="h-episode">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-episode">Episode {{ detail.episode.id_episode }}</h2>
     {{ stat_row(stat_episode) }}
     {{ kartu_kesimpulan(detail.kesimpulan) }}
@@ -16,7 +16,7 @@
     {% endif %}
 </section>
 
-<section class="tb-section" aria-labelledby="h-temuan">
+<section class="tb-panel" aria-labelledby="h-temuan">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-temuan">Temuan Aturan</h2>
     {% if temuan %}
     <ul class="tb-temuan">
@@ -27,7 +27,7 @@
     {% endif %}
 </section>
 
-<section class="tb-section" aria-labelledby="h-waktu">
+<section class="tb-panel" aria-labelledby="h-waktu">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-waktu">Garis Waktu</h2>
     <ol class="tb-garis-waktu">
         {% for x in timeline %}{{ item_garis_waktu(x) }}{% endfor %}
@@ -35,7 +35,7 @@
     {{ catatan('Titik merah = ada temuan. Titik teal = aman. Kotak kosong = titik batas (garis tepi pudar bila belum terlewati). Titik hijau muda = rujukan.') }}
 </section>
 
-<section class="tb-section" aria-labelledby="h-audit">
+<section class="tb-panel" aria-labelledby="h-audit">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-audit">Audit Trail</h2>
     {% if audit %}
     <ul class="tb-audit">
@@ -46,7 +46,7 @@
     {% endif %}
 </section>
 
-<section class="tb-section" aria-labelledby="h-sitb">
+<section class="tb-panel" aria-labelledby="h-sitb">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-sitb">Salinan SITB</h2>
     {% if detail.sitb %}
     {{ kartu_kesimpulan('Jenis kelamin ' ~ (detail.sitb.jenis_kelamin or '-') ~ ', diagnosis ' ~ (detail.sitb.tgl_diagnosis or '-') ~ ', status sinkron ' ~ (detail.sitb.status_sinkron or '-') ~ '.') }}

@@ -1,5 +1,5 @@
-{# Makro komponen TB-CMS. Satu makro = satu komponen di halaman "Komponen TB-CMS" di Figma.
-   Pakai:  {% from '_komponen.html' import lencana, stat_row %}  #}
+{# Makro komponen TB-CMS (varian Top Bar + Panel Kaca).
+   Pakai: {% from '_komponen.html' import lencana, stat_piramida, stat_row %} #}
 
 {# Icon/* dan Ikon *: berkas SVG di static/img #}
 {% macro ikon(nama, lebar, tinggi, kelas='') -%}
@@ -26,14 +26,37 @@
 <{{ tag }} class="tb-section-title tb-ts-heading-bagian">{{ judul }}</{{ tag }}>
 {%- endmacro %}
 
-{# StatRow: daftar pasangan (label, nilai). Empat kolom di desktop/tablet, kartu 2x2 di ponsel. #}
-{% macro stat_row(pasangan) -%}
-<div class="tb-stat">
-  {% for label, nilai in pasangan %}
-  <div class="tb-stat__item">
-    <p class="tb-stat__label tb-ts-label-tebal">{{ label }}</p>
-    <p class="tb-stat__nilai tb-ts-stat-angka">{{ nilai }}</p>
+{# KartuStat tunggal (kaca putih-es + strip aksen 8px di atas) #}
+{% macro kartu_stat(label, nilai, aksen='netral', label_kecil=False) -%}
+<div class="tb-stat-kartu tb-stat-kartu--{{ aksen }}">
+  <p class="tb-stat-kartu__label {{ 'tb-ts-stat-label-sm' if label_kecil else 'tb-ts-stat-label' }}">{{ label }}</p>
+  <span class="tb-stat-kartu__garis" aria-hidden="true"></span>
+  <p class="tb-stat-kartu__nilai tb-ts-stat-angka">{{ nilai }}</p>
+</div>
+{%- endmacro %}
+
+{# StatPiramida (Ringkasan): 1 kartu di baris atas + 3 kartu di baris bawah #}
+{% macro stat_piramida(pasangan, warna_status=False) -%}
+{% set aksen_list = ['total', 'sinambung', 'perlu-cek', 'terputus'] if warna_status else ['netral', 'netral', 'netral', 'netral'] %}
+<div class="tb-stat-piramida">
+  {% if pasangan %}
+  <div class="tb-stat-piramida__atas">
+    {{ kartu_stat(pasangan[0][0], pasangan[0][1], aksen_list[0], False) }}
   </div>
+  <div class="tb-stat-piramida__bawah">
+    {% for label, nilai in pasangan[1:] %}
+    {{ kartu_stat(label, nilai, aksen_list[loop.index] if loop.index < aksen_list|length else 'netral', True) }}
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{# StatRow (Detail Episode): 4 kartu kaca sejajar 1 baris (2x2 di ponsel) #}
+{% macro stat_row(pasangan) -%}
+<div class="tb-stat-baris">
+  {% for label, nilai in pasangan %}
+  {{ kartu_stat(label, nilai, 'netral', False) }}
   {% endfor %}
 </div>
 {%- endmacro %}
@@ -54,9 +77,9 @@
 <p class="tb-banner tb-banner--{{ jenis }} tb-ts-teks-isi-kecil" role="{{ 'alert' if jenis in ('gagal', 'peringatan') else 'status' }}">{{ pesan }}</p>
 {%- endmacro %}
 
-{# Field/Select. terang=True untuk di atas latar terang (filter). #}
-{% macro field_select(id, nama, label, pilihan, terpilih, terang=False, auto=False) -%}
-<div class="tb-field{{ ' tb-field--terang' if terang }}">
+{# Field/Select. di_panel=True untuk label terang di atas PanelKartu teal (filter). #}
+{% macro field_select(id, nama, label, pilihan, terpilih, di_panel=False, auto=False) -%}
+<div class="tb-field{{ ' tb-field--panel' if di_panel }}">
   <label class="tb-field__label tb-ts-field-label" for="{{ id }}">{{ label }}</label>
   <select class="tb-field__control" id="{{ id }}" name="{{ nama }}"{{ ' data-kirim-otomatis' if auto }}>
     {% for p in pilihan %}

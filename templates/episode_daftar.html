@@ -3,13 +3,13 @@
 {% block judul %}Daftar Episode, TB-CMS{% endblock %}
 
 {% block content %}
-<section class="tb-section tb-section--longgar" aria-labelledby="h-daftar">
+<section class="tb-panel" aria-labelledby="h-daftar">
     <h2 class="tb-section-title tb-ts-heading-bagian" id="h-daftar">Daftar Episode</h2>
 
     <form class="tb-filter" method="get" action="{{ url_for('episode') }}" aria-label="Filter episode">
-        {{ field_select('fStatus', 'status', 'Status :', opsi_status, f_status, terang=True, auto=True) }}
-        {{ field_select('fIndikator', 'indikator', 'Indikator :', opsi_indikator, f_indikator, terang=True, auto=True) }}
-        {{ field_select('fTahap', 'tahap', 'Tahap :', opsi_tahap, f_tahap, terang=True, auto=True) }}
+        {{ field_select('fStatus', 'status', 'Status :', opsi_status, f_status, di_panel=True, auto=True) }}
+        {{ field_select('fIndikator', 'indikator', 'Indikator :', opsi_indikator, f_indikator, di_panel=True, auto=True) }}
+        {{ field_select('fTahap', 'tahap', 'Tahap :', opsi_tahap, f_tahap, di_panel=True, auto=True) }}
         <noscript><button type="submit" class="tb-tombol tb-ts-label-tebal-kecil">Terapkan filter</button></noscript>
     </form>
 
