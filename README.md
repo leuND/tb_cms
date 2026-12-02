@@ -1,97 +1,239 @@
-# **TB-CMS Web Interface**
+# TB-CMS Web Interface
 
-# **Deskripsi Sistem**
+All data in this project is synthetic. No real patient data is used.
 
-**TB-CMS (Tuberculosis Case Management System)** adalah platform manajemen kasus Tuberkulosis berbasis web yang dirancang untuk mendukung pemantauan, pencatatan, dan analisis rekam medis pasien TB secara longitudinal. Sistem ini membantu tenaga kesehatan (Nakes) dan administrator dalam mengelola rantai perawatan pasien mulai dari skrining awal, diagnosis, rekam pengobatan, hingga integrasi pemrosesan data medis berstandar klinis.
+Seluruh data dalam proyek ini adalah data sintetis. Tidak ada data pasien asli yang digunakan.
 
-# **🌟 Fitur Utama**
+**Live demo:** https://leund.pythonanywhere.com/
 
-* **Role-Based Access Control (RBAC):** Otentikasi dan otorisasi bertingkat yang membedakan hak akses operasional harian untuk Tenaga Kesehatan (*Nakesmode*) dan kendali penuh konfigurasi sistem untuk Administrator (*Godmode*).  
-* **Filter Longitudinal Berbasis Pasien:** Penelusuran riwayat medis pasien secara riil berbasis timeline longitudinal, memudahkan evaluasi kepatuhan minum obat, perubahan status dahak/bakteriologis, dan penyesuaian regimen medis dari waktu ke waktu.  
-* **Simulated ETL (Extract, Transform, Load):** Fitur pemrosesan data otomatis untuk mengonversi data mentah rekam medis menjadi agregat analitik dan format terstruktur yang siap dianalisis tanpa mengganggu kinerja basis data utama.  
-* **Responsive UI dengan Offcanvas Sidebar:** Antarmuka modern berstandar aksesibilitas tinggi menggunakan bilah navigasi *offcanvas* yang responsif di berbagai ukuran layar (desktop, tablet, maupun *smartphone*).
+## English
 
-# **🛠️ Tech Stack**
+### Overview
 
-| Komponen | Teknologi | Keterangan |
-| :---- | :---- | :---- |
-| **Backend Language** | Python 3.10+ | Bahasa pemrograman utama logika bisnis |
-| **Web Framework** | Flask | Micro-framework untuk pengolahan *routing* dan sesi |
-| **Database Engine** | SQLite3 | Penyimpanan relasional lokal yang ringan dan cepat |
-| **Data Processing** | Pandas | Modul analisis dan transformasi data kuantitatif / ETL |
-| **Frontend Framework** | Bootstrap 5 | Kerangka kerja UI responsif dan pemodelan komponen |
+TB-CMS is a Flask web application for longitudinal monitoring and management of synthetic tuberculosis case data. It supports health-worker and administrator access, batch processing, and storage of monitoring results.
 
-# **📂 Struktur Direktori Utama**
+### Features
 
-```
-tb-cms/
-├── app_flask.py          # Entry point utama aplikasi Flask & konfigurasi route
+- Longitudinal patient monitoring and status summaries.
+- Separate health-worker and administrator views.
+- Batch processing from the `masuk/` folder.
+- SQLite storage for run results and audit records.
+- Responsive interface built with Bootstrap.
+
+### Tech Stack
+
+| Component | Technology |
+|---|---|
+| Language | Python 3.10+ |
+| Web framework | Flask |
+| Database | SQLite |
+| Data processing | Pandas |
+| Environment | python-dotenv |
+| Frontend | Bootstrap 5 |
+
+### Directory Structure
+
+```text
+tb_cms/
+├── app_flask.py
 ├── core/
-│   └── queries.py        # Abstraksi query SQL dan fungsi manipulasi data
+│   ├── pemantauan.py
+│   ├── queries.py
+│   └── sinkron.py
+├── engine/
+│   ├── loader.py
+│   ├── rules.py
+│   └── runner.py
 ├── templates/
-│   ├── base.html         # Skeleton Layout utama (termasuk Offcanvas Sidebar)
-│   ├── dashboard.html    # Tampilan visualisasi data & matriks pasien
-│   └── longitudinal.html # Antarmuka pemantauan rekam medis pasien
-└── static/
-    ├── css/              # Kustomisasi gaya visual
-    └── js/               # Skrip interaktivitas antarmuka
+├── static/
+├── data/
+├── masuk/
+├── tools/
+│   └── siapkan_demo.py
+└── pythonanywhere_wsgi.py.example
 ```
 
-# **🚀 Cara Menjalankan**
+`engine/` loads data and configuration, executes the rule engine, and stores monitoring findings. It implements 15 data-governance rules from the `ATURAN` registry in `engine/rules.py`.
 
-## **1\. Persiapan Lingkungan (Prerequisites)**
+### Local Setup
 
-Pastikan Python versi 3.10 atau yang lebih baru telah terpasang di sistem Anda.
+Requirements: Python 3.10 or newer.
 
-## **2\. Kloning Repositori & Navigasi**
+```bash
+git clone https://github.com/leuND/tb_cms.git
+cd tb_cms
 
-```
-git clone https://github.com/example/tb-cms.git
-cd tb-cms
-```
-
-## **3\. Buat dan Aktifkan Virtual Environment**
-
-* **Linux/macOS:**
-
-```
-python3 -m venv venv
-source venv/bin/activate
-```
-
-* **Windows:**
-
-```
 python -m venv venv
-venv\Scripts\activate
-```
+source venv/bin/activate
+pip install -r requirements.txt
 
-## **4\. Install Dependensi**
-
-```
-pip install flask pandas
-```
-
-## **5\. Jalankan Aplikasi**
-
-```
+cp .env.example .env
+python tools/siapkan_demo.py
 python app_flask.py
 ```
 
-Buka peramban (browser) dan akses alamat `http://127.0.0.1:5000/`.
+Open `http://127.0.0.1:5000/`. The development server is for local use only; production deployment must use the platform's WSGI configuration with debug disabled.
 
-# **🔒 Panduan Akses Role**
+### Environment and Security
 
-Sistem menyediakan dua tingkatan hak akses untuk pengujian dan operasional:
+Copy `.env.example` to `.env` and set the variables locally. `.env` must not be committed.
 
-## **1\. Nakesmode (Tenaga Kesehatan)**
+| Variable | Purpose |
+|---|---|
+| `SECRET_KEY` | Required Flask session key. |
+| `ADMIN_PASSWORD` | Optional shared administrator password; leaving it empty disables admin login. |
+| `TBCMS_DB` | Optional SQLite path. Default: `data/tb_cms.sqlite`. |
+| `TBCMS_MASUK` | Optional incoming-batch folder. Default: `masuk/`. |
 
-* **Akses:** Dipilih langsung melalui menu *dropdown* peran pada halaman otentikasi/header utama.  
-* **Wewenang:** Menginput data rekam medis harian, melihat daftar pasien, memantau grafik longitudinal, dan memperbarui status pengobatan pasien.
+The application loads `.env` with `load_dotenv()` and reads `ADMIN_PASSWORD` and `SECRET_KEY` from process environment variables. It does not use a hardcoded PIN or "Godmode" value. `app_flask.py` raises an error when `SECRET_KEY` is missing.
 
-## **2\. Godmode (Administrator Utama)**
+Generate a session key locally:
 
-* **Akses:** Diaktifkan melalui tautan tersembunyi (*secret link*) di bagian paling bawah (*footer*) halaman web.  
-* **Otentikasi PIN:** Masukkan PIN saat jendela verifikasi muncul.  
-* **Wewenang:** Akses penuh ke seluruh direktori data, eksekusi pembersihan/reset database, simulasi ETL manual, serta manajemen peran pengguna.
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
 
+PythonAnywhere deployment is described in the Indonesian setup section below.
+
+### Role Access
+
+- **Health worker:** Views summaries and episode lists available to their facility scope.
+- **Administrator:** Uses `ADMIN_PASSWORD` to access administrative functions. If the variable is empty, administrator login is disabled.
+
+### Project Info
+
+- Course project for Data Management, Medical Technology, ITS, completed by a team of four.
+- My contribution: the rule engine and the Flask web application.
+- This is a prototype, not a production system.
+
+## Bahasa Indonesia
+
+### Ringkasan
+
+TB-CMS adalah aplikasi web berbasis Flask untuk pemantauan longitudinal dan pengelolaan data kasus Tuberkulosis sintetis. Sistem mendukung akses Tenaga Kesehatan dan Administrator, pemrosesan batch, serta penyimpanan hasil pemantauan.
+
+### Fitur
+
+- Pemantauan status dan indikator longitudinal pasien sintetis.
+- Pemisahan tampilan Tenaga Kesehatan dan Administrator.
+- Pemrosesan batch dari folder `masuk/`.
+- Penyimpanan hasil run dan audit di SQLite.
+- Antarmuka responsif menggunakan Bootstrap.
+
+### Teknologi
+
+| Komponen | Teknologi |
+|---|---|
+| Bahasa | Python 3.10+ |
+| Framework web | Flask |
+| Basis data | SQLite |
+| Pemrosesan data | Pandas |
+| Environment | python-dotenv |
+| Frontend | Bootstrap 5 |
+
+### Struktur Direktori
+
+```text
+tb_cms/
+├── app_flask.py
+├── core/
+│   ├── pemantauan.py
+│   ├── queries.py
+│   └── sinkron.py
+├── engine/
+│   ├── loader.py
+│   ├── rules.py
+│   └── runner.py
+├── templates/
+├── static/
+├── data/
+├── masuk/
+├── tools/
+│   └── siapkan_demo.py
+└── pythonanywhere_wsgi.py.example
+```
+
+`engine/` memuat data dan konfigurasi, menjalankan engine aturan, serta menyimpan temuan pemantauan. Folder ini mengimplementasikan 15 aturan tata kelola data dari kamus `ATURAN` di `engine/rules.py`.
+
+### Menjalankan Secara Lokal
+
+Persyaratan: Python 3.10 atau lebih baru.
+
+```bash
+git clone https://github.com/leuND/tb_cms.git
+cd tb_cms
+
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+cp .env.example .env
+python tools/siapkan_demo.py
+python app_flask.py
+```
+
+Buka `http://127.0.0.1:5000/`. Server development hanya untuk penggunaan lokal; deployment produksi harus memakai konfigurasi WSGI platform dengan debug dimatikan.
+
+### Environment dan Keamanan
+
+Salin `.env.example` menjadi `.env`, lalu isi variabel secara lokal. `.env` tidak boleh di-commit.
+
+| Variabel | Keterangan |
+|---|---|
+| `SECRET_KEY` | Wajib; kunci sesi Flask. |
+| `ADMIN_PASSWORD` | Opsional; password bersama Administrator. Kosongkan untuk menonaktifkan login Administrator. |
+| `TBCMS_DB` | Opsional; path SQLite. Default: `data/tb_cms.sqlite`. |
+| `TBCMS_MASUK` | Opsional; folder batch masuk. Default: `masuk/`. |
+
+Aplikasi memuat `.env` melalui `load_dotenv()` dan membaca `ADMIN_PASSWORD` serta `SECRET_KEY` dari environment process. Tidak ada PIN atau nilai "Godmode" yang ditulis langsung di kode. `app_flask.py` menolak startup apabila `SECRET_KEY` tidak tersedia.
+
+Hasilkan kunci sesi secara lokal:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+### Deploy PythonAnywhere
+
+1. Clone repository ke `/home/USERNAME/tb_cms`.
+2. Buat virtualenv dan instal dependency:
+
+```bash
+cd ~/tb_cms
+python3.13 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
+
+3. Buat database demo sintetis:
+
+```bash
+python tools/siapkan_demo.py
+```
+
+4. Buat `.env` dari `.env.example`, lalu isi `SECRET_KEY` dan variabel yang diperlukan. Untuk PythonAnywhere, path SQLite dan folder masuk dapat diarahkan ke direktori akun:
+
+```text
+TBCMS_DB=/home/USERNAME/tb_cms/data/tb_cms.sqlite
+TBCMS_MASUK=/home/USERNAME/tb_cms/masuk
+```
+
+5. Di konfigurasi web app PythonAnywhere:
+   - Pilih versi Python yang sesuai dengan virtualenv.
+   - Isi virtualenv: `/home/USERNAME/tb_cms/venv`.
+   - Edit WSGI configuration file menggunakan `pythonanywhere_wsgi.py.example`.
+   - Ganti `USERNAME` dengan username PythonAnywhere.
+   - Klik **Reload**.
+
+Disk akun PythonAnywhere persisten, tetapi kuota disk dan lokasi SQLite tetap perlu diperhatikan. Jalankan `python tools/siapkan_demo.py` hanya untuk reset database demo karena proses ini membangun ulang database.
+
+### Akses Peran
+
+- **Tenaga Kesehatan:** Membuka ringkasan dan daftar episode sesuai cakupan faskes.
+- **Administrator:** Menggunakan `ADMIN_PASSWORD` untuk membuka fungsi administratif. Jika variabel kosong, login Administrator dinonaktifkan.
+
+### Informasi Proyek
+
+- Proyek mata kuliah Manajemen Data, Teknologi Kedokteran ITS, dikerjakan oleh tim beranggotakan 4 orang.
+- Kontribusi saya: engine aturan dan aplikasi web Flask.
+- Ini adalah prototipe, bukan sistem produksi.
